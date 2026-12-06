@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# sigmaos-wavemon — Wi-Fi link monitor for SigmaOS.
+# Samples iw(8) link stats: SSID, signal, bitrate, frequency, MAC.
+# Complements sigmaos-wifi (Rust device manager) with live RF stats.
+# Inspired by wavemon(1), `iw dev wlan0 link`, and iwd status.
+#
+# Commands:
+#   sigmaos-wavemon            One-shot link report for the station iface
+#   sigmaos-wavemon watch [N]  Sample every 2s, N times (default 10)
+#   sigmaos-wavemon scan       Recent scan results (SSIDs + signal)
+#   sigmaos-wavemon ifaces     Wi-Fi-capable interfaces
+#   -h, --help                 Show this help
+#
+# Exit code: 0 ok, 1 usage, 2 iw missing / no wireless iface.
+
+set -u
+PROG="sigmaos-wavemon"
+IW="${SIGMAOS_IW:-iw}"
+IFACE="${SIGMAOS_WIFI_IFACE:-}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG [command] [samples]
+
+  (none)          One-shot link report
+  watch [N]       Sample every 2s, N times (default 10)
+  scan            Scan results: SSID, signal, freq
+  ifaces          Wireless interfaces
+  -h, --help      Show this help
+EOF
+}
+
+have_iw() {
+    command -v "$IW" >/dev/null 2>&1 || {
+        echo "$PROG: iw not installed (sudo pacman -S iw)" >&2; return 2; }
+}
+
+wifi_iface() {
+    if [[ -n "$IFACE" ]]; then echo "$IFACE"; return; fi
+    "$IW" dev 2>/dev/null | awk '/Interface/ && $2 != "type" {print $2; exit}'
+}
+
+cmd_ifaces() {
+    have_iw || return 2
+    "$IW" dev 2>/dev/null
+}
+
+link_info() {
+    local iface="$1"
+    "$IW" dev "$iface" link 2>/dev/null | awk '
+        /^Connected to/ {gsub(/:/,"",$3); print "AP MAC:   " $3}
+        /^SSID:/      {sub(/^SSID: */,""); print "SSID:     " $0}
+        /^freq:/      {print "Freq:     " $2 " MHz"}
+        /^signal:/    {gsub(/\[/,""); gsub(/\]/,""); print "Signal:   " $2 " dBm"}
+        /^tx bitrate/ {print "Tx rate:  " $3}
+        /^rx bitrate/ {print "Rx rate:  " $3}
+        /^signal avg/ {gsub(/\[/,""); gsub(/\]/,""); print "Avg sig:  " $3 " dBm"}
+    '
+}
+
+cmd_once() {
+    have_iw || return 2
+    local iface; iface=$(wifi_iface)
+    [[ -n "$iface" ]] || { echo "$PROG: no wireless interface found" >&2; return 2; }
+    echo "Interface: $iface"
+    link_info "$iface" || echo "  (not connected)"
+}
+
+cmd_watch() {
+    have_iw || return 2
+    local n="${1:-10}" iface; iface=$(wifi_iface)
+    [[ -n "$iface" ]] || { echo "$PROG: no wireless interface" >&2; return 2; }
+    for i in $(seq 1 "$n"); do
+        echo "--- $(date +%H:%M:%S)"
+        link_info "$iface" | grep -E 'Signal|Tx|Rx' || echo "  disconnected"
+        (( i < n )) && sleep 2
+    done
+}
+
+cmd_scan() {
+    have_iw || return 2
+    local iface; iface=$(wifi_iface)
+    [[ -n "$iface" ]] || { echo "$PROG: no wireless interface" >&2; return 2; }
+    "$IW" dev "$iface" scan 2>/dev/null | awk '
+        /^BSS/            {bss=$2; ssid=""; sig=""}
+        /SSID:/           {sub(/.*SSID: /,""); gsub(/^[ \t]+|[ \t]+$/,""); ssid=$0}
+        /signal:/         {sig=$2; gsub(/\[/,""); gsub(/\]/,""); sig=$2" dBm"}
+        /^$/ && ssid != "" {printf "%-32s %s\n", ssid, sig; ssid=""}
+    ' | sort -k2 -rn | head -20
+}
+
+case "${1:-once}" in
+    ""|once)   cmd_once ;;
+    watch)    shift; cmd_watch "$@" ;;
+    scan)     cmd_scan ;;
+    ifaces)   cmd_ifaces ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
