@@ -58,10 +58,39 @@ link_info() {
     '
 }
 
+iw_json_link() {
+    python3 -c '
+import sys, json, re
+out = {"interface": sys.argv[1]}
+for line in sys.stdin:
+    s = line.strip()
+    m = re.match(r"Connected to ([0-9a-f:]{17})", s)
+    if m: out["ap_mac"] = m.group(1)
+    m = re.match(r"SSID: (.*)", s)
+    if m: out["ssid"] = m.group(1)
+    m = re.match(r"freq: (\d+)", s)
+    if m: out["freq_mhz"] = int(m.group(1))
+    m = re.match(r"signal: (-?\d+) dBm", s)
+    if m: out["signal_dbm"] = int(m.group(1))
+    m = re.match(r"tx bitrate: ([\d.]+) (\S+)", s)
+    if m: out["tx_bitrate"] = m.group(1) + " " + m.group(2)
+    m = re.match(r"rx bitrate: ([\d.]+) (\S+)", s)
+    if m: out["rx_bitrate"] = m.group(1) + " " + m.group(2)
+    m = re.match(r"signal avg: (-?\d+) dBm", s)
+    if m: out["signal_avg_dbm"] = int(m.group(1))
+out["connected"] = "ssid" in out or "ap_mac" in out
+print(json.dumps(out))
+' "$1"
+}
+
 cmd_once() {
     have_iw || return 2
     local iface; iface=$(wifi_iface)
     [[ -n "$iface" ]] || { echo "$PROG: no wireless interface found" >&2; return 2; }
+    if [[ "${1:-}" == "--json" ]]; then
+        "$IW" dev "$iface" link 2>/dev/null | iw_json_link "$iface"
+        return
+    fi
     echo "Interface: $iface"
     link_info "$iface" || echo "  (not connected)"
 }
@@ -90,7 +119,8 @@ cmd_scan() {
 }
 
 case "${1:-once}" in
-    ""|once)   cmd_once ;;
+    ""|once)   shift 2>/dev/null; cmd_once "$@" ;;
+    --json)    cmd_once --json ;;
     watch)    shift; cmd_watch "$@" ;;
     scan)     cmd_scan ;;
     ifaces)   cmd_ifaces ;;
