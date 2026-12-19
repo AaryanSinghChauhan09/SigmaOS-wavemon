@@ -1,6 +1,6 @@
 ---
 name: sigmaos-wavemon-maintenance
-description: Maintain SigmaOS-wavemon (sigmaos): Wi-Fi link monitor — iw-based signal/bitrate watch.
+description: "Maintain SigmaOS-wavemon (sigmaos): Wi-Fi link monitor — iw-based signal/bitrate watch."
 ---
 
 # SigmaOS-wavemon Maintenance & Parity Skill
