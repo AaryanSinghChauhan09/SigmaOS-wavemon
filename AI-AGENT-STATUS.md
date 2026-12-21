@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-wavemon
 - **Description:** Wi-Fi link monitor — iw-based signal/bitrate watch.
-- **Implementation:** Shell tool(s): sigmaos-wavemon
+- **Implementation:** shell tool(s): `sigmaos-wavemon`
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** docs: sync AGENTS.md skills and add missing wiki Home.md (2026-12-20)
