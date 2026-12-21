@@ -4,7 +4,7 @@ Wi-Fi link monitor — iw-based signal/bitrate watch.
 
 ## Overview
 
-`SigmaOS-wavemon` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-wavemon` — Wi-Fi link monitor — iw-based signal/bitrate watch. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
