@@ -2,7 +2,7 @@
 
 - **Description:** Wi-Fi link monitor — iw-based signal/bitrate watch.
 - **Kind:** system_tool
-- **Language:** Shell · **Maturity:** Stable
+- **Language:** shell · **Maturity:** Stable
 - **Implementation:** shell tool(s): `sigmaos-wavemon`
 - **Tests:** `tests/` present
 - **Provides:** `networking`
