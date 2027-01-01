@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: Wi-Fi link monitor — iw-based signal/bitrate watch
- Wi-Fi link monitor — iw-based signal/bitrate watch
+ SigmaOS component: Wi-Fi link monitor — iw-based signal/bitrate watch
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
