@@ -1,6 +1,7 @@
 ## SigmaOS-wavemon
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-wavemon — Development Plan
 - [wavemon_Wiki](wavemon_Wiki.md) — SigmaOS-wavemon Component Wiki
 
 ## Fleet
