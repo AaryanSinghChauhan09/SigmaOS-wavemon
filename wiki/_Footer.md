@@ -1,0 +1,1 @@
+**SigmaOS-wavemon** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-wavemon) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-wavemon/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
